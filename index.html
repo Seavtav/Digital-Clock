@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Clock</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: black;
+    }
+
+    .clock {
+      display: flex;
+      gap: 20px;
+    }
+
+    .digit {
+      position: relative;
+      width: 60px;
+      height: 100px;
+    }
+
+    .segment {
+      position: absolute;
+      background: red;
+      opacity: 0.15; /* inactive segment */
+      transition: opacity 0.2s;
+    }
+
+    /* Segment positions */
+    .seg-a { top: 0; left: 10px; width: 40px; height: 10px; }
+    .seg-b { top: 10px; right: 0; width: 10px; height: 40px; }
+    .seg-c { bottom: 10px; right: 0; width: 10px; height: 40px; }
+    .seg-d { bottom: 0; left: 10px; width: 40px; height: 10px; }
+    .seg-e { bottom: 10px; left: 0; width: 10px; height: 40px; }
+    .seg-f { top: 10px; left: 0; width: 10px; height: 40px; }
+    .seg-g { top: 45px; left: 10px; width: 40px; height: 10px; }
+
+    .on {
+      opacity: 1; /* active segment */
+    }
+
+    /* Colon */
+    .colon {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      width: 20px;
+      height: 100px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      background: red;
+      border-radius: 50%;
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="clock" id="clock"></div>
+
+  <script>
+    const digitToSegments = {
+      "0": ["a", "b", "c", "d", "e", "f"],
+      "1": ["b", "c"],
+      "2": ["a", "b", "g", "e", "d"],
+      "3": ["a", "b", "c", "d", "g"],
+      "4": ["f", "g", "b", "c"],
+      "5": ["a", "f", "g", "c", "d"],
+      "6": ["a", "f", "g", "c", "d", "e"],
+      "7": ["a", "b", "c"],
+      "8": ["a", "b", "c", "d", "e", "f", "g"],
+      "9": ["a", "b", "c", "d", "f", "g"]
+    };
+
+    function createDigit() {
+      const digit = document.createElement("div");
+      digit.className = "digit";
+      ["a","b","c","d","e","f","g"].forEach(seg => {
+        const div = document.createElement("div");
+        div.className = `segment seg-${seg}`;
+        digit.appendChild(div);
+      });
+      return digit;
+    }
+
+    function createColon() {
+      const colon = document.createElement("div");
+      colon.className = "colon";
+      const dot1 = document.createElement("div");
+      const dot2 = document.createElement("div");
+      dot1.className = dot2.className = "dot";
+      colon.appendChild(dot1);
+      colon.appendChild(dot2);
+      return colon;
+    }
+
+    function renderClock() {
+      const clock = document.getElementById("clock");
+      clock.innerHTML = "";
+      for (let i = 0; i < 8; i++) {
+        if (i === 2 || i === 5) {
+          clock.appendChild(createColon());
+        } else {
+          clock.appendChild(createDigit());
+        }
+      }
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2,"0");
+      const m = String(now.getMinutes()).padStart(2,"0");
+      const s = String(now.getSeconds()).padStart(2,"0");
+      const timeStr = h + m + s;
+
+      const digits = document.querySelectorAll(".digit");
+      timeStr.split("").forEach((num, i) => {
+        const segments = digitToSegments[num];
+        const digit = digits[i];
+        digit.querySelectorAll(".segment").forEach(seg => {
+          if (segments.includes(seg.classList[1].split("-")[1])) {
+            seg.classList.add("on");
+          } else {
+            seg.classList.remove("on");
+          }
+        });
+      });
+
+      // Blink colons every second
+      document.querySelectorAll(".colon .dot").forEach(dot => {
+        dot.style.opacity = now.getSeconds() % 2 ? "1" : "0";
+      });
+    }
+
+    renderClock();
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
